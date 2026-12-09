@@ -1,0 +1,24 @@
+# 复制为 courses.yaml 后填写。ref_id / ilias_url 可留空，`python pferd_run.py discover` 会自动从
+# ILIAS「Meine Kurse und Gruppen」里按模块号查找并填写。
+semester: WS 26/27
+kit_username: uxxxx            # 你的 KIT 账号（不是密码）；密码存在系统凭据管理器里
+
+sync:
+  tasks: 1          # 同时只跑 1 个任务（对 ILIAS 友好）
+  downloads: 1      # 同时只下载 1 个文件
+  task_delay: 1.5   # 每个任务之间等待秒数
+
+courses:
+  # ILIAS 课程：课件下载到 <folder>\_ILIAS\，INBOX/笔记写到 <folder>\_course\
+  - module: 1234567
+    title: Beispielkurs Raumplanung
+    ref_id:
+    ilias_url:
+    folder: C:\Studium\Beispielkurs
+
+  # Nextcloud（如 bwSync&Share）来源：只监控本地同步目录，不复制文件、不读取占位文件内容
+  - module: 7654321
+    title: Beispielseminar
+    source: nextcloud
+    watch_dir: C:\Studium\Beispielseminar\bwSync\Sitzungen   # 只跟踪需要讲解的子文件夹
+    folder: C:\Studium\Beispielseminar

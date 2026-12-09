@@ -1,0 +1,13 @@
+[project]
+name = "kit-studium-agent"
+version = "0.1.0"
+description = "Sync KIT ILIAS course material, build per-course inboxes, and let an AI agent write bilingual lecture notes"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "pferd>=3.10.1",
+    "playwright>=1.65.3",
+    "pypdf>=7.3.1",
+    "python-pptx>=1.0.2",
+    "pyyaml>=6.0.4",
+]

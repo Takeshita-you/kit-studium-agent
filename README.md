@@ -1,0 +1,58 @@
+# kit-studium-agent
+
+每天自动同步 KIT ILIAS（以及 bwSync&Share/Nextcloud 本地文件夹）里的课件，为每门课生成待处理清单（INBOX），
+再让你选用的 AI 代理在**有新文件时**写德中双语讲解笔记——没有新文件就什么都不做，不消耗 AI 额度。
+
+> 非 KIT 官方项目。只读下载：不报名、不加入、不提交任何东西。
+
+## 功能
+- **同步**：用 [PFERD](https://github.com/Garmelon/PFERD) 下载 ILIAS 课程文件（不下视频和论坛，单线程限速，本地改动优先、从不删除本地文件）。
+- **课程发现**：`pferd_run.py discover` 借 PFERD 的登录读取「Meine Kurse und Gruppen」，按模块号自动填写 `courses.yaml` 里的 ILIAS ref_id。
+- **INBOX**：`make_inbox.py` 比对新增/修改文件（SQLite 记录），写入 `<课程>\_course\INBOX.md`，首次生成 `COURSE.md` 和 `MEMORY.md` 模板，并输出 `run_status.json`（AI 任务的“闸门”）。
+- **Nextcloud 来源**：只监控本地同步目录中指定的子文件夹，只比较大小和修改时间，不会触发“仅在线”文件的下载。
+- **2FA**：需要 2FA 时会在窗口里提示输入 6 位码；10 分钟无人输入则当天跳过 ILIAS 同步。不存储 TOTP 密钥。
+- **讲解笔记标准**：`NOTE_STYLE.md`（德中双语、德语原文一字不改并加粗）；`verify_quotes.py` 逐字核对引文与课件，`bold_quotes.py` 自动加粗。
+- **AI 无关的提示词**：`prompts/daily_explain.md`，可交给 Claude、Codex、Gemini CLI 等任何能读写文件、运行 Python 的代理。
+
+## 安装（Windows）
+1. 安装 [uv](https://docs.astral.sh/uv/)，然后在本目录运行：
+   ```powershell
+   uv sync
+   ```
+2. 复制配置并填写：
+   ```powershell
+   Copy-Item courses.example.yaml courses.yaml
+   Copy-Item agent.example.yaml agent.yaml   # 可选，用来指定数据目录
+   ```
+3. 保存 KIT 密码（只需一次，二选一）：
+   - 控制面板 → 凭据管理器 → Windows 凭据 → 添加普通凭据：地址 `PFERD-KIT-ILIAS`，用户名 = 你的 KIT 账号，密码 = KIT 密码；或
+   - 第一次运行 `run_sync.ps1` 时按提示输入（输入时不显示字符）。
+4. 第一次手动运行（会自动发现课程 ref_id、下载课件、生成 INBOX）：
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\run_sync.ps1
+   ```
+5. 注册每日任务（默认每天 17:00，仅在你登录时运行，不需要管理员）：
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\register_task.ps1
+   ```
+6. 在你的 AI 工具里创建一个每天在同步之后运行的定时任务，提示词用 `prompts/daily_explain.md`（替换其中的路径占位符）。
+
+## 目录约定
+```
+<课程文件夹>\
+  _ILIAS\        ← 下载的课件（PFERD 管理）
+  _course\
+    INBOX.md     ← 新文件清单（☐ 待处理 / ☑ 已处理）
+    COURSE.md    ← 课程信息
+    MEMORY.md    ← 核心概念、已讲内容、作业与截止、未决问题
+    notes\       ← AI 写的讲解笔记
+<数据目录>\work\run_status.json   ← 今天有几个新文件（AI 任务先读它）
+<数据目录>\outputs\daily_update.md
+```
+
+## 可选：浏览器登录测试
+`probe_login.py` 用 Playwright 打开一个独立浏览器窗口，供你手动登录 ILIAS / campus.studium.kit.edu 并保存页面文字，用来检查账号能否访问。需要先 `uv run playwright install chromium`。
+
+## 注意
+- 请遵守 KIT 的使用规定和课件版权：下载内容仅供个人学习，不要再分发。
+- AI 生成的作业草稿只能作为思路参考，提交前必须自己改写，遵守学术诚信。

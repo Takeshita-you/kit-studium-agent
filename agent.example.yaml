@@ -1,0 +1,7 @@
+# 可选：复制为 agent.yaml。不写则全部数据放在 <安装目录>\data\ 下。
+data_dir:            # 例如 D:\kit-agent-data（工作文件、日志、缓存、状态都放这里）
+# work_dir:          # 默认 <data_dir>\work
+# output_dir:        # 默认 <data_dir>\outputs
+# cache_dir:         # 默认 <data_dir>\cache
+keyring_name: PFERD-KIT-ILIAS   # Windows 凭据管理器中的条目名
+summary_name: daily_update.md   # 每日汇总文件名（放在 output_dir）
