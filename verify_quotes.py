@@ -30,8 +30,14 @@ def source_text(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
+def dehyphen(s: str) -> str:
+    """PDF 断行连字符：Entlastungsflä-<换行>chen → Entlastungsflächen。"""
+    return re.sub(r"(\w)-[ \t]*\n[ \t]*(\w)", r"\1\2", s)
+
+
 def norm(s: str) -> str:
-    s = re.sub(r"[/…„“”\"✅❌⚪➡→•▪\--]", " ", s)
+    s = s.replace("\ufb02", "fl").replace("\ufb01", "fi").replace("\u00ad", "")
+    s = re.sub(r"[/…„“”\"«»‹›✅❌⚪➡→•▪\--]", " ", s)
     s = re.sub(r"(\w)- (\w)", r"\1\2", s)
     return re.sub(r"\s+", " ", s).strip()
 
@@ -72,7 +78,9 @@ def main() -> int:
             print(f"{lang(source_text(Path(p)))}	{p}")
         return 0
     note = Path(sys.argv[1]).read_text(encoding="utf-8")
-    src = norm("\n".join(source_text(Path(p)) for p in sys.argv[2:]))
+    raw = "\n".join(source_text(Path(p)) for p in sys.argv[2:])
+    # 两种版本都比较：保留断行连字符 / 合并断行连字符
+    src = norm(raw) + " ¦ " + norm(dehyphen(raw))
     qs, bad = quotes(note), 0
     for q in qs:
         for part in re.split(r"…|\.\.\.", q):
