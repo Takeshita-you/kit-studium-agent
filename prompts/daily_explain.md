@@ -20,7 +20,7 @@
 - Nextcloud 来源的课程只处理其 `watch_dir` 内的文件；其他文件夹（资料、学生作业提交等）一律不读、不讲解，除非用户点名。
 
 ## 笔记格式（必读）
-动笔前先读 `%KIT_AGENT_ROOT%\NOTE_STYLE.md` 并严格遵守：德中双语对照；课件定义、关键表述、列表和表格一字不改地用 **„…“** (S. n) 引用原文并加粗；不自行翻译成德语；图片页标注“图片内容，课件文本未包含”；考试题用德语出题并附中文提示。
+动笔前先读 `%KIT_AGENT_ROOT%\NOTE_STYLE.md` 并严格遵守：先判断课件语言（`verify_quotes.py --lang <课件>`）——德语课件中德对照，英语课件中英对照，混合课件按每页/每段原文的语言引用；课件定义、关键表述、列表和表格一字不改地引用原文并加粗（德语 **„…“** (S. n)，英语 **"…"** (p. n)）；不自行翻译成德语或英语；图片页标注“图片内容，课件文本未包含”；考试题用课件语言出题并附中文提示。
 
 ## 第 1 步：逐个处理 new_files
 每个条目有 course（模块号）、title、folder（课程文件夹）、kind（新增/修改）、path（相对 folder 的路径或绝对路径）。
@@ -28,7 +28,7 @@
 - Nextcloud“仅在线”占位文件打开时会自动下载；大小为 0 或无法读取时在 INBOX 标“☐ 无法读取（未同步）”。
 - 主课件（PDF/PPTX）：读全文（PPTX 用 python-pptx 提取每页文字和演讲者备注，PDF 用 pypdf，使用 `%KIT_AGENT_ROOT%\.venv\Scripts\python.exe`）。
   写笔记到 `<folder>\_course\notes\<课日期YYYY-MM-DD>_<文件名>.md`，结构按 NOTE_STYLE.md。只依据课件内容，不虚构。
-  然后运行 `verify_quotes.py <笔记.md> <课件文件>`，必须是 “0 Abweichungen”；再运行 `bold_quotes.py <笔记.md>`。
+  然后运行 `verify_quotes.py <笔记.md> <课件文件>`，必须是 “0 Abweichungen”；再运行 `bold_quotes.py <笔记.md>`（加粗德语引文；英语引文写的时候就写成 **"…"**）。
 - 阅读材料：写简短的 `<folder>\_course\notes\reading_<文件名>.md`（核心论点、与课程概念的联系、与作业的关系）；超过 40 页的只读摘要、引言、结论。
 - 作业说明：提取任务（原文引用）、分工、截止日期，写进 MEMORY.md 的“作业与截止”，并给出解题思路和草稿提纲，标注“草稿，需你审阅并改写为自己的作品”。不要提交、上传、报名或发送任何东西。
 

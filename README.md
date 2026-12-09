@@ -1,7 +1,11 @@
 # kit-studium-agent
 
+**English summary.** A small Windows toolkit for KIT students: it syncs course files from KIT ILIAS (via [PFERD](https://github.com/Garmelon/PFERD)) and from local bwSync&Share/Nextcloud folders once a day, builds a per-course INBOX of new or changed files, and lets an AI agent of your choice (Claude, Codex, Gemini CLI, …) write bilingual study notes only when there is something new: German slides → German–Chinese, English slides → English–Chinese, with the original wording quoted verbatim and checked by a script. No new files means no AI run.
+
+**Disclaimer.** This is not an official KIT tool and is not affiliated with or endorsed by KIT. Use it in accordance with the KIT IT usage regulations and the copyright of course materials (personal study only, no redistribution). Credentials stay on your own machine (Windows Credential Manager) and are only used for KIT's own login. The tool is read-only: it never registers for courses, joins groups or submits anything. Use at your own risk; see [LICENSE](LICENSE) (MIT).
+
 每天自动同步 KIT ILIAS（以及 bwSync&Share/Nextcloud 本地文件夹）里的课件，为每门课生成待处理清单（INBOX），
-再让你选用的 AI 代理在**有新文件时**写德中双语讲解笔记——没有新文件就什么都不做，不消耗 AI 额度。
+再让你选用的 AI 代理在**有新文件时**写双语讲解笔记（德语课件中德对照、英语课件中英对照）——没有新文件就什么都不做，不消耗 AI 额度。
 
 > 非 KIT 官方项目。只读下载：不报名、不加入、不提交任何东西。
 
@@ -11,7 +15,7 @@
 - **INBOX**：`make_inbox.py` 比对新增/修改文件（SQLite 记录），写入 `<课程>\_course\INBOX.md`，首次生成 `COURSE.md` 和 `MEMORY.md` 模板，并输出 `run_status.json`（AI 任务的“闸门”）。
 - **Nextcloud 来源**：只监控本地同步目录中指定的子文件夹，只比较大小和修改时间，不会触发“仅在线”文件的下载。
 - **2FA**：需要 2FA 时会在窗口里提示输入 6 位码；10 分钟无人输入则当天跳过 ILIAS 同步。不存储 TOTP 密钥。
-- **讲解笔记标准**：`NOTE_STYLE.md`（德中双语、德语原文一字不改并加粗）；`verify_quotes.py` 逐字核对引文与课件，`bold_quotes.py` 自动加粗。
+- **讲解笔记标准**：`NOTE_STYLE.md`（按课件语言切换：德语 → 中德对照，英语 → 中英对照；原文一字不改并加粗）；`verify_quotes.py` 逐字核对德语 „…“ 和英语 **"…"** 引文，`verify_quotes.py --lang <课件>` 判断课件语言，`bold_quotes.py` 自动加粗德语引文。
 - **AI 无关的提示词**：`prompts/daily_explain.md`，可交给 Claude、Codex、Gemini CLI 等任何能读写文件、运行 Python 的代理。
 
 ## 安装（Windows）
@@ -56,3 +60,6 @@
 ## 注意
 - 请遵守 KIT 的使用规定和课件版权：下载内容仅供个人学习，不要再分发。
 - AI 生成的作业草稿只能作为思路参考，提交前必须自己改写，遵守学术诚信。
+
+## 许可证
+MIT，见 [LICENSE](LICENSE)。

@@ -1,6 +1,8 @@
-"""核对讲解笔记里的德语引文（„…“）是否与课件原文一字不差。
+"""核对讲解笔记里的原文引文是否与课件原文一字不差。
 
+识别两种引文：德语 „…“，以及英语的加粗直引号 **"…"**。
 用法：python verify_quotes.py <笔记.md> <课件.pptx|.pdf> [更多课件…]
+      python verify_quotes.py --lang <课件.pptx|.pdf>   → 判断课件语言（de / en / mixed）
 输出每条找不到的引文片段；最后一行给出总数。忽略大小写以外的一切差异都会被报告
 （只对空白、“/”分隔符、项目符号和箭头做了归一化）。
 """
@@ -45,10 +47,30 @@ def quotes(note: str) -> list[str]:
             depth -= 1
             if depth == 0:
                 out.append(note[start:i])
+    # 英语引文：**"…"**
+    out += re.findall(r'\*\*"([^"\n]+)"\*\*', note)
     return out
 
 
+DE = {"der", "die", "das", "und", "ist", "nicht", "mit", "für", "von", "zu", "den", "eine", "auf", "sich", "werden", "im", "dem", "des"}
+EN = {"the", "and", "is", "of", "to", "in", "for", "with", "are", "that", "on", "by", "this", "be", "as", "from", "an", "which"}
+
+
+def lang(text: str) -> str:
+    words = re.findall(r"[a-zäöüß]+", text.lower())
+    de = sum(w in DE for w in words)
+    en = sum(w in EN for w in words)
+    if de + en == 0:
+        return "unknown"
+    share = de / (de + en)
+    return "de" if share >= 0.7 else "en" if share <= 0.3 else "mixed"
+
+
 def main() -> int:
+    if sys.argv[1] == "--lang":
+        for p in sys.argv[2:]:
+            print(f"{lang(source_text(Path(p)))}	{p}")
+        return 0
     note = Path(sys.argv[1]).read_text(encoding="utf-8")
     src = norm("\n".join(source_text(Path(p)) for p in sys.argv[2:]))
     qs, bad = quotes(note), 0
