@@ -1,13 +1,12 @@
 # kit-studium-agent
 
+**中文简介。** 一个给 KIT 学生用的 Windows 小工具：每天自动从 KIT ILIAS（通过 [PFERD](https://github.com/Garmelon/PFERD)）和本地 bwSync&Share/Nextcloud 文件夹同步课件，为每门课生成新文件/改动文件清单（INBOX），并且只在有新内容时，让你选用的 AI 代理（Claude、Codex、Gemini CLI 等）写双语讲解笔记：德语课件 → 中德对照，英语课件 → 中英对照，原文逐字引用并由脚本核对。没有新文件就不运行 AI，不消耗额度。
+
+**免责声明。** 本项目不是 KIT 官方工具，与 KIT 无关联，也未获 KIT 认可。请遵守 KIT 的 IT 使用规定和课件版权（仅供个人学习，不要再分发）。账号密码只保存在你自己的电脑上（Windows 凭据管理器），只用于登录 KIT 本身。本工具只读：不会报名课程、加入小组或提交任何东西。使用风险自负；许可证见 [LICENSE](LICENSE)（MIT）。
+
 **English summary.** A small Windows toolkit for KIT students: it syncs course files from KIT ILIAS (via [PFERD](https://github.com/Garmelon/PFERD)) and from local bwSync&Share/Nextcloud folders once a day, builds a per-course INBOX of new or changed files, and lets an AI agent of your choice (Claude, Codex, Gemini CLI, …) write bilingual study notes only when there is something new: German slides → German–Chinese, English slides → English–Chinese, with the original wording quoted verbatim and checked by a script. No new files means no AI run.
 
 **Disclaimer.** This is not an official KIT tool and is not affiliated with or endorsed by KIT. Use it in accordance with the KIT IT usage regulations and the copyright of course materials (personal study only, no redistribution). Credentials stay on your own machine (Windows Credential Manager) and are only used for KIT's own login. The tool is read-only: it never registers for courses, joins groups or submits anything. Use at your own risk; see [LICENSE](LICENSE) (MIT).
-
-每天自动同步 KIT ILIAS（以及 bwSync&Share/Nextcloud 本地文件夹）里的课件，为每门课生成待处理清单（INBOX），
-再让你选用的 AI 代理在**有新文件时**写双语讲解笔记（德语课件中德对照、英语课件中英对照）——没有新文件就什么都不做，不消耗 AI 额度。
-
-> 非 KIT 官方项目。只读下载：不报名、不加入、不提交任何东西。
 
 ## 功能
 - **同步**：用 [PFERD](https://github.com/Garmelon/PFERD) 下载 ILIAS 课程文件（不下视频和论坛，单线程限速，本地改动优先、从不删除本地文件）。
