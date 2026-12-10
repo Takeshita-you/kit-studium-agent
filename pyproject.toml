@@ -5,6 +5,7 @@ description = "Sync KIT ILIAS course material, build per-course inboxes, and let
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "markdown-it-py>=4.3.0",
     "pferd>=3.10.1",
     "playwright>=1.65.3",
     "pypdf>=7.3.1",

@@ -50,7 +50,11 @@ Write-Log "第 3 步：生成 INBOX"
 # 4) 更新每门课的 _course\INDEX.md（分层摘要：AI 先读 INDEX + MEMORY，再按需打开旧笔记的相关小节；
 #    MEMORY.md 超过上限时把术语表原样移到 GLOSSARY.md，先备份）
 Write-Log "第 4 步：更新 INDEX"
-& $py build_index.py 2>&1 | ForEach-Object { Write-Log $_ }
+& $py build_index.py --no-reader 2>&1 | ForEach-Object { Write-Log $_ }
+
+# 5) 更新离线笔记阅读页（data\outputs\course_notes.html，可在桌面建快捷方式指向它）；每日讲解任务写完笔记后运行 build_index.py 时会再更新一次
+Write-Log "第 5 步：更新笔记阅读页"
+& $py build_reader.py 2>&1 | ForEach-Object { Write-Log $_ }
 Write-Log "=== 完成。汇总见 data\outputs ==="
 if ($pferdExit -ne 0 -and $pferdExit -ne 3) { Write-Host "同步有报错（退出码 $pferdExit），请把上面的报错发给 Claude。" -ForegroundColor Yellow }
 Start-Sleep -Seconds 15

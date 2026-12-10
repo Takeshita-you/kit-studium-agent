@@ -94,3 +94,12 @@ keywords: [Gefahr, Risiko, Vulnerabilität]      # 3–8 个课件语言原词�
 %KIT_AGENT_ROOT%\.venv\Scripts\python.exe %KIT_AGENT_ROOT%\verify_quotes.py <笔记.md> <课件.pptx/.pdf>
 ```
 结果必须是 “0 Abweichungen”；有偏差就改回课件原文，再核对一次。然后运行 `bold_quotes.py <笔记.md>` 把引文加粗（加粗不影响核对）。
+
+## 7. 卡片与汇总里的笔记一律写成可点击链接
+用户要点一下就能看，不要让他复制路径再找文件。
+- 卡片（每日讲解任务第 4 步）和每日汇总里提到的每篇笔记都写成 Markdown 链接：`[<笔记标题>](file:///...md)`。
+- 链接必须是已编码的 file:/// 地址（空格 → `%20`，中文等按 UTF-8 百分号编码，反斜杠改成 `/`）。不要手写编码，运行：
+  `<安装目录>\.venv\Scripts\python.exe <安装目录>\build_reader.py --uri <笔记1.md> [<笔记2.md> …]`
+  每行输出一个链接，原样使用。
+- 卡片最后加一行 `[打开课程笔记阅读页](<阅读页的 file:/// 链接>)`（`build_reader.py` 运行时会打印该链接）。
+- 阅读页（默认 `data\outputs\course_notes.html`，可在 agent.yaml 用 `reader_name` 改名）由 `build_reader.py` 生成，`build_index.py` 结束时和 run_sync.ps1 第 5 步自动更新：按课程分组、最近 7 天新写的标 🆕、可全文搜索，每篇附“打开原 .md / 打开课件 / 打开课件所在文件夹”。单个离线 HTML，不联网。

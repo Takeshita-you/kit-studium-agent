@@ -12,6 +12,7 @@ AI 每次只需读 INDEX.md + MEMORY.md，就知道这门课已有哪些内容�
 用法：
   python build_index.py                 # 全部课程
   python build_index.py --config X.yaml # 指定课程配置（默认同目录 courses.yaml）
+  结束时自动运行 build_reader.py 更新离线笔记阅读页（--no-reader 可关闭）
 """
 import argparse
 import datetime as dt
@@ -208,6 +209,7 @@ def build(course: dict, cap: int, log: list[str]) -> Path | None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default=str(HERE / "courses.yaml"))
+    ap.add_argument("--no-reader", action="store_true", help="不更新笔记阅读页（run_sync.ps1 会单独调用 build_reader.py）")
     args = ap.parse_args()
     cfg = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
     cap = int(float(cfg.get("memory_cap_kb", DEFAULT_CAP_KB)) * 1024)
@@ -217,6 +219,12 @@ def main() -> int:
         print(f"INDEX: {out}" if out else f"跳过（无 _course）：{c['title']}")
     for l in log:
         print(l)
+    if not args.no_reader:              # 顺带更新离线笔记阅读页（课程笔记.html）；失败不影响 INDEX
+        try:
+            import build_reader
+            print(f"阅读页：{build_reader.build_reader(args.config)}")
+        except Exception as e:  # noqa: BLE001
+            print(f"阅读页生成失败：{e}")
     return 0
 
 

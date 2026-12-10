@@ -16,6 +16,7 @@
 - **2FA**：需要 2FA 时会在窗口里提示输入 6 位码；10 分钟无人输入则当天跳过 ILIAS 同步。不存储 TOTP 密钥。
 - **讲解笔记标准**：`NOTE_STYLE.md`（按课件语言切换：德语 → 中德对照，英语 → 中英对照；原文一字不改并加粗）；`verify_quotes.py` 逐字核对德语 „…“ 和英语 **"…"** 引文，`verify_quotes.py --lang <课件>` 判断课件语言，`bold_quotes.py` 自动加粗德语引文。
 - **分层上下文（省额度）**：`build_index.py` 为每门课生成 `_course\INDEX.md`——每篇笔记一句话摘要（L0，取自笔记开头的 front matter）+ 小节目录和关键词（L1）。AI 先读 INDEX + MEMORY，只在需要时打开旧笔记的相关小节（L2），不必整篇重读。MEMORY.md 超过上限（默认 4 KB）时，术语表原样移到 `GLOSSARY.md`（先备份），旧细节由 AI 原样移到 `MEMORY_ARCHIVE.md`。思路借鉴 [OpenViking](https://github.com/volcengine/OpenViking) 的 L0/L1/L2 分层，但不需要任何服务、数据库或 API key。
+- **离线笔记阅读页**：`build_reader.py` 把所有课程笔记渲染成一个离线 HTML（`data\outputs\course_notes.html`）：按课程分组的目录（日期、标题、摘要，最近 7 天的标 🆕）、全文搜索与高亮、表格样式，每篇附“打开原 .md / 课件 / 课件所在文件夹”的 file:/// 链接。`build_index.py` 结束时和 `run_sync.ps1` 第 5 步自动更新；`build_reader.py --uri <文件>` 打印编码正确的链接，供每日卡片使用。
 - **资料新版本**：`dedupe_versions.py` 在同步后识别“同一份资料的新版本”（去掉 v2/final/日期等标记后文件名相近，且旧版文字 ≥ 80% 包含在新版中；PDF/PPTX/DOCX）。ILIAS 下载的旧版移到 Windows 回收站（可还原）并写入 PFERD 忽略规则，第二天不会被重新下载；Nextcloud 等共享同步目录只标记、不删除。新版附增量提示（哪些页是新增/修改），AI 只写增量笔记。先用 `python dedupe_versions.py --all --dry-run` 看会命中哪些文件。
 - **任务与记忆**：发现作业/汇报要求时先查 `course_threads.yaml`（课程 ↔ 你以前的 AI 对话）和 MEMORY.md 的任务台账，已做过只报告差异；未做过只写任务分析，之后由你引导完成。记忆只追加新内容；跨学期项目课维护“项目时间线”。学术写作时可调用你已安装的学术研究/润色类技能（见 NOTE_STYLE.md 第 0c 条）。
 - **AI 无关的提示词**：`prompts/daily_explain.md`，可交给 Claude、Codex、Gemini CLI 等任何能读写文件、运行 Python 的代理。
