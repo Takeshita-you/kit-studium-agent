@@ -38,7 +38,7 @@
   写笔记到 `<folder>\_course\notes\<课日期YYYY-MM-DD>_<文件名>.md`，笔记第一行起先写 front matter 摘要块（summary / source / date / keywords，格式见 NOTE_STYLE.md 第 4a 节），再写标题；INDEX.md 靠它生成。结构按 NOTE_STYLE.md。只依据课件内容，不虚构。
   然后运行 `verify_quotes.py <笔记.md> <课件文件>`，必须是 “0 Abweichungen”；再运行 `bold_quotes.py <笔记.md>`（加粗德语引文；英语引文写的时候就写成 **"…"**）。
 - 阅读材料：写简短的 `<folder>\_course\notes\reading_<文件名>.md`（核心论点、与课程概念的联系、与作业的关系）；超过 40 页的只读摘要、引言、结论。
-- 作业说明：提取任务（原文引用）、分工、截止日期，写进 MEMORY.md 的“作业与截止”，并给出解题思路和草稿提纲，标注“草稿，需你审阅并改写为自己的作品”。不要提交、上传、报名或发送任何东西。
+- 作业说明：按 NOTE_STYLE.md 第 0b 条处理——先查 course_threads.yaml、MEMORY.md 的“任务台账”和课程文件夹里你自己的提交文件；已做过只报告差异，不重做；未做过只写任务分析（要求原文引用、截止、分工、建议思路），写进“任务台账”和“作业与截止”，不写草稿、不做幻灯片。不要提交、上传、报名或发送任何东西。
 
 ## 第 2 步：更新课程记忆（有上限）
 对每个涉及的课程：
