@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 from settings import WORK_DIR
 DB = WORK_DIR / "state.sqlite"
 from settings import STATUS_FILE as STATUS, SUMMARY_FILE as SUMMARY
+DEDUPE_TODAY = WORK_DIR / "dedupe_today.json"   # dedupe_versions.py 今天的结果
 IGNORE_NAMES = {".cookies", ".report", "desktop.ini", "thumbs.db", ".nextcloudsync.log"}
 from settings import TFA_FLAG
 
@@ -29,6 +30,8 @@ MEMORY_TEMPLATE = """# {title} — 课程记忆
 ## 核心概念（中/英/德）
 
 ## 已讲内容
+
+## 任务台账（已做 / 进行中）— 发现新任务时先查这里
 
 ## 作业与截止
 
@@ -72,6 +75,10 @@ def main() -> int:
         module TEXT, relpath TEXT, size INTEGER, mtime REAL, sha256 TEXT, first_seen TEXT, last_change TEXT,
         PRIMARY KEY(module, relpath))""")
     now = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
+    import json
+    dedupe = json.loads(DEDUPE_TODAY.read_text(encoding="utf-8")) if DEDUPE_TODAY.exists() else {}
+    superseded = dedupe.get("superseded", []) if dedupe.get("date") == dt.date.today().isoformat() else []
+    by_new = {(str(x["course"]), x["new"]): x for x in superseded}
     summary = [f"# 今日更新 — {now}", ""]
     total = 0
     status_items = []
@@ -114,11 +121,28 @@ def main() -> int:
                     sha256=excluded.sha256, last_change=excluded.last_change""",
                             (module, rel, st.st_size, st.st_mtime, digest, now, now))
                 ext = p.suffix.lower().lstrip(".") or "-"
-                entries.append(f"| {now} | {kind} | `{rel}` | {ext} | {human(st.st_size)} | ☐ |")
-                status_items.append({"course": module, "title": title, "folder": str(root), "kind": kind, "path": rel})
+                sup = by_new.get((module, rel))
+                if sup and sup.get("identical"):
+                    continue   # 重复副本：保留的是已登记的较早一份，无需讲解
+                kind2 = f"{kind}（新版，取代 `{sup['old']}`）" if sup else kind
+                entries.append(f"| {now} | {kind2} | `{rel}` | {ext} | {human(st.st_size)} | ☐ |")
+                item = {"course": module, "title": title, "folder": str(root), "kind": kind, "path": rel}
+                if sup:
+                    item.update({"supersedes": sup["old"], "version_hint": sup.get("hint"),
+                                 "contained": sup["contained"], "added_frac": sup["added_frac"]})
+                status_items.append(item)
 
+        # 已被新版取代的旧文件：INBOX 里尚未处理的条目直接标为“已取代”，讲解任务不再处理它
+        inbox = course_dir / "INBOX.md"
+        olds = [x for x in superseded if str(x["course"]) == module]
+        if olds and inbox.exists():
+            text = inbox.read_text(encoding="utf-8")
+            for x in olds:
+                text = "\n".join(l.replace("| ☐ |", f"| ☑ 已被 `{x['new']}` 取代 |")
+                                 if l.count("|") >= 7 and l.split("|")[3].strip() == f"`{x['old']}`" else l
+                                 for l in text.split("\n"))
+            inbox.write_text(text, encoding="utf-8")
         if entries:
-            inbox = course_dir / "INBOX.md"
             if not inbox.exists():
                 inbox.write_text(f"# {title} — INBOX\n\n待处理的新课件。处理完把 ☐ 改成 ☑。\n\n"
                                  "| 日期 | 类型 | 路径 | 文件类型 | 大小 | 已处理 |\n|---|---|---|---|---|---|\n",
@@ -139,12 +163,21 @@ def main() -> int:
     if TFA_FLAG.exists():
         what = TFA_FLAG.read_text(encoding="utf-8")
         summary.insert(2, f"⚠ 需要 2FA，未同步 ILIAS（10 分钟内未输入{what}）。下面只含 Nextcloud 等本地来源的变化。\n")
+    if superseded:
+        summary.append("## 资料新版本（旧版处理）")
+        for x in superseded:
+            act = ("旧版已移到回收站" if x.get("recycled")
+                   else "仅标记，共享目录不删除" if x.get("source") == "nextcloud" else "未能移动，仍保留")
+            what = "重复副本" if x.get("identical") else f"旧版 {x['contained']:.0%} 包含在新版中"
+            summary.append(f"- {x['course']} `{x['old']}` → `{x['new']}`（{what}；{act}）")
+        summary.append("")
     SUMMARY.write_text("\n".join(summary), encoding="utf-8")
     # 给每日 Claude 讲解任务的“闸门”：new_count == 0 时讲解任务立即结束，不消耗额度
-    import json
     STATUS.write_text(json.dumps({
         "date": dt.date.today().isoformat(), "time": now, "new_count": total,
         "tfa_skipped": TFA_FLAG.exists(), "new_files": status_items, "new_notes": [],
+        "superseded": [{k: x.get(k) for k in ("course", "old", "new", "contained", "added_frac", "identical",
+                                              "source", "recycled", "hint")} for x in superseded],
     }, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"INBOX 新条目共 {total} 个；汇总：{SUMMARY}")
     return 0

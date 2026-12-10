@@ -1,12 +1,17 @@
 """由 courses.yaml 生成 PFERD 配置 pferd.cfg（不含任何密码）。"""
 from pathlib import Path
 
+import json
+
 import yaml
 
 HERE = Path(__file__).resolve().parent
-from settings import DISCOVER_DIR, KEYRING_NAME
+from settings import DISCOVER_DIR, KEYRING_NAME, WORK_DIR
+SUPERSEDED = WORK_DIR / "superseded.json"
 cfg = yaml.safe_load((HERE / "courses.yaml").read_text(encoding="utf-8"))
 s = cfg["sync"]
+# dedupe_versions.py 已移到回收站的旧版本：让 PFERD 忽略它们，ILIAS 上旧版仍在也不会再下载
+superseded = json.loads(SUPERSEDED.read_text(encoding="utf-8")) if SUPERSEDED.exists() else []
 
 lines = [
     "# 由 build_config.py 生成，请改 courses.yaml 后重新生成",
@@ -52,8 +57,14 @@ for c in cfg["courses"]:
         "redownload = never-smart",
         "on_conflict = local-first",
         "windows_paths = yes",
-        "",
     ]
+    ignore = sorted({x["old"].split("/", 1)[1] for x in superseded
+                     if str(x.get("course")) == str(c["module"]) and x.get("recycled") and x["old"].startswith("_ILIAS/")})
+    if ignore:
+        # 路径相对 _ILIAS；json.dumps 生成 PFERD 可解析的带引号字符串
+        lines.append("transform =")
+        lines += [f"  {json.dumps(r, ensure_ascii=False)} -exact-> !" for r in ignore]
+    lines.append("")
 
 (HERE / "pferd.cfg").write_text("\n".join(lines), encoding="utf-8")
 print("已生成", HERE / "pferd.cfg")

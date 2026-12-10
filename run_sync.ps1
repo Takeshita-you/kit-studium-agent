@@ -39,6 +39,10 @@ if (-not (Test-Path $flag)) {
 } else { $pferdExit = 3 }
 if ($pferdExit -eq 3) { Write-Log "需要 2FA，10 分钟内未输入：今天跳过 ILIAS 同步" }
 
+# 2b) 识别同一份资料的新版本：ILIAS 下载的旧版移到回收站（可还原）并让 PFERD 以后忽略；Nextcloud 共享目录只标记、不删除
+Write-Log "第 2b 步：识别资料新版本"
+& $py dedupe_versions.py 2>&1 | ForEach-Object { Write-Log $_ }
+
 # 3) 生成 INBOX（Nextcloud 来源照常处理）
 Write-Log "第 3 步：生成 INBOX"
 & $py make_inbox.py 2>&1 | ForEach-Object { Write-Log $_ }
