@@ -1,0 +1,10 @@
+# 课程 ↔ AI 对话/讨论串 对应表（示例）
+# 发现新任务时：先查对应对话/接续文档与 MEMORY.md 的“任务台账”，已做过就只报告差异，不重做。
+courses:
+  "1234567":
+    title: Example Course
+    folder: "%KIT_AGENT_ROOT%\\Example Course"
+    chat_title: 示例课程讲解
+    chat_id: null        # 你的 AI 工具中对应对话的 ID 或链接
+    handoff: null        # 可选：接续/交接文档路径
+    project_thread: null

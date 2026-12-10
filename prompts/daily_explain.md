@@ -19,6 +19,14 @@
 - 只处理 `courses.yaml` 中列出的课程。
 - Nextcloud 来源的课程只处理其 `watch_dir` 内的文件；其他文件夹（资料、学生作业提交等）一律不读、不讲解，除非用户点名。
 
+## 上下文读取规则（省额度，分层读取）
+对每个涉及的课程，按下面顺序读，够用就停：
+1. `<folder>\_course\INDEX.md`：课程总览（每篇已有笔记的一句话摘要 + 小节目录）。若不存在，先运行 `%KIT_AGENT_ROOT%\.venv\Scripts\python.exe %KIT_AGENT_ROOT%\build_index.py` 生成。
+2. `<folder>\_course\MEMORY.md`：未完成作业、未决问题、每次课一行的已讲内容。
+3. 写 Anschluss（与前几讲的衔接）或作业时需要旧内容：根据 INDEX 选出最相关的 1–2 篇旧笔记，只读相关小节（按 `## ` 标题定位后只读该节），不要整篇读。
+4. `GLOSSARY.md` 只在需要核对术语写法时读；`MEMORY_ARCHIVE.md` 只在需要已归档的旧细节时读；`.backup\` 永远不读。
+5. 不读其他课程的文件，不重读本次已读过的内容。
+
 ## 笔记格式（必读）
 动笔前先读 `%KIT_AGENT_ROOT%\NOTE_STYLE.md` 并严格遵守：先判断课件语言（`verify_quotes.py --lang <课件>`）——德语课件中德对照，英语课件中英对照，混合课件按每页/每段原文的语言引用；课件定义、关键表述、列表和表格一字不改地引用原文并加粗（德语 **„…“** (S. n)，英语 **"…"** (p. n)）；不自行翻译成德语或英语；图片页标注“图片内容，课件文本未包含”；考试题用课件语言出题并附中文提示。
 
@@ -27,13 +35,18 @@
 - 跳过：.url 快捷方式、图片、.zip、Excel 表格等——在 INBOX 中标“☑ 跳过（类型）”。
 - Nextcloud“仅在线”占位文件打开时会自动下载；大小为 0 或无法读取时在 INBOX 标“☐ 无法读取（未同步）”。
 - 主课件（PDF/PPTX）：读全文（PPTX 用 python-pptx 提取每页文字和演讲者备注，PDF 用 pypdf，使用 `%KIT_AGENT_ROOT%\.venv\Scripts\python.exe`）。
-  写笔记到 `<folder>\_course\notes\<课日期YYYY-MM-DD>_<文件名>.md`，结构按 NOTE_STYLE.md。只依据课件内容，不虚构。
+  写笔记到 `<folder>\_course\notes\<课日期YYYY-MM-DD>_<文件名>.md`，笔记第一行起先写 front matter 摘要块（summary / source / date / keywords，格式见 NOTE_STYLE.md 第 4a 节），再写标题；INDEX.md 靠它生成。结构按 NOTE_STYLE.md。只依据课件内容，不虚构。
   然后运行 `verify_quotes.py <笔记.md> <课件文件>`，必须是 “0 Abweichungen”；再运行 `bold_quotes.py <笔记.md>`（加粗德语引文；英语引文写的时候就写成 **"…"**）。
 - 阅读材料：写简短的 `<folder>\_course\notes\reading_<文件名>.md`（核心论点、与课程概念的联系、与作业的关系）；超过 40 页的只读摘要、引言、结论。
 - 作业说明：提取任务（原文引用）、分工、截止日期，写进 MEMORY.md 的“作业与截止”，并给出解题思路和草稿提纲，标注“草稿，需你审阅并改写为自己的作品”。不要提交、上传、报名或发送任何东西。
 
-## 第 2 步：更新课程记忆
-更新 `<folder>\_course\MEMORY.md` 的“核心概念（中/英/德）”“已讲内容”“作业与截止”“未决问题”四节（追加，保留已有内容），并把 `<folder>\_course\INBOX.md` 中已处理条目的 ☐ 改为“☑ <日期> → notes/<笔记文件名>”。
+## 第 2 步：更新课程记忆（有上限）
+对每个涉及的课程：
+- 更新 `<folder>\_course\MEMORY.md` 的“已讲内容”“作业与截止”“未决问题”（追加，保留已有内容）。“已讲内容”每次课只写一行：课次、日期、3–5 个关键词（课件语言原词）、→ 笔记路径；细节写在笔记里，不在 MEMORY 里展开。
+- 新术语：`_course\GLOSSARY.md` 存在就追加到它的表格末尾，否则写进 MEMORY.md 的“核心概念（中/英/德）”表格（术语以课件语言原词为主并注页码）。
+- 写完后如果 MEMORY.md 超过 4 KB（INDEX.md 顶部会显示 ⚠ 超限）：把以下内容**原样**移到 `_course\MEMORY_ARCHIVE.md` 末尾（加一行“## 归档 <今天日期>”）：截止日期已过 7 天以上的作业、已解决的未决问题、较早课次中超过一行的细节。MEMORY.md 保留所有未到期作业、未解决问题和每次课一行。只移动，不删除，不改写原文。
+- 把 `<folder>\_course\INBOX.md` 中已处理条目的 ☐ 改为“☑ <今天日期> → notes/<笔记文件名>”。
+- 最后运行 `%KIT_AGENT_ROOT%\.venv\Scripts\python.exe %KIT_AGENT_ROOT%\build_index.py` 更新所有课程的 INDEX.md（MEMORY.md 仍超限时它会先备份再把术语表移到 GLOSSARY.md）。
 
 ## 第 3 步：汇总与登记
 - 在 `%DATA%\outputs\daily_update.md` 末尾追加本次讲解小节：处理的文件、笔记路径、verify_quotes 结果、作业与截止（7 天内到期的加 ⚠ 放最前）。
