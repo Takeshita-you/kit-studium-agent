@@ -8,6 +8,9 @@ sync:
   downloads: 1      # 同时只下载 1 个文件
   task_delay: 1.5   # 每个任务之间等待秒数
 
+# MEMORY.md 软上限（KB）：超过时 build_index.py 把术语表移到 GLOSSARY.md，AI 把旧细节归档到 MEMORY_ARCHIVE.md
+memory_cap_kb: 4
+
 courses:
   # ILIAS 课程：课件下载到 <folder>\_ILIAS\，INBOX/笔记写到 <folder>\_course\
   - module: 1234567

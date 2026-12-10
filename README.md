@@ -15,6 +15,7 @@
 - **Nextcloud 来源**：只监控本地同步目录中指定的子文件夹，只比较大小和修改时间，不会触发“仅在线”文件的下载。
 - **2FA**：需要 2FA 时会在窗口里提示输入 6 位码；10 分钟无人输入则当天跳过 ILIAS 同步。不存储 TOTP 密钥。
 - **讲解笔记标准**：`NOTE_STYLE.md`（按课件语言切换：德语 → 中德对照，英语 → 中英对照；原文一字不改并加粗）；`verify_quotes.py` 逐字核对德语 „…“ 和英语 **"…"** 引文，`verify_quotes.py --lang <课件>` 判断课件语言，`bold_quotes.py` 自动加粗德语引文。
+- **分层上下文（省额度）**：`build_index.py` 为每门课生成 `_course\INDEX.md`——每篇笔记一句话摘要（L0，取自笔记开头的 front matter）+ 小节目录和关键词（L1）。AI 先读 INDEX + MEMORY，只在需要时打开旧笔记的相关小节（L2），不必整篇重读。MEMORY.md 超过上限（默认 4 KB）时，术语表原样移到 `GLOSSARY.md`（先备份），旧细节由 AI 原样移到 `MEMORY_ARCHIVE.md`。思路借鉴 [OpenViking](https://github.com/volcengine/OpenViking) 的 L0/L1/L2 分层，但不需要任何服务、数据库或 API key。
 - **AI 无关的提示词**：`prompts/daily_explain.md`，可交给 Claude、Codex、Gemini CLI 等任何能读写文件、运行 Python 的代理。
 
 ## 安装（Windows）
@@ -47,7 +48,10 @@
   _course\
     INBOX.md     ← 新文件清单（☐ 待处理 / ☑ 已处理）
     COURSE.md    ← 课程信息
-    MEMORY.md    ← 核心概念、已讲内容、作业与截止、未决问题
+    INDEX.md     ← 自动生成的分层总览（AI 先读它）
+    MEMORY.md    ← 已讲内容（每课一行）、作业与截止、未决问题；≤ 4 KB
+    GLOSSARY.md  ← 术语表（中/英/德，MEMORY 超限后移出）
+    MEMORY_ARCHIVE.md ← 归档的旧细节（按需读）
     notes\       ← AI 写的讲解笔记
 <数据目录>\work\run_status.json   ← 今天有几个新文件（AI 任务先读它）
 <数据目录>\outputs\daily_update.md

@@ -32,13 +32,27 @@
 2. Leitfragen｜本次课核心问题
 3. 逐部分讲解（按课件章节，每节：🇩🇪/🇬🇧 原文引用 → 🇨🇳 解释；表格可用“原文列 + 中文列”）
 4. Begriffsbeziehungen｜概念关系梳理（课件语言的术语为主，括注中文）
-5. Anschluss｜与前几讲的衔接（只依据课件和该课 MEMORY.md）
+5. Anschluss｜与前几讲的衔接（只依据课件、该课 INDEX.md / MEMORY.md，以及 INDEX 指向的旧笔记相关小节）
 6. Mögliche Prüfungsfragen｜考试题：**用课件语言出题**（德语课德语、英语课英语），每题附 🇨🇳 提示（关键原文、页码）
 7. Bezug zur Aufgabe｜与作业的关联（作业说明原文引用）
 - 英语课件的结构标题用英语：Key message｜Guiding questions｜…｜Possible exam questions｜Link to the assignment。
 - 考试必背的定义加 ⭐。
 
-## 5. 术语表（MEMORY.md 核心概念）
+## 4a. 文件开头的摘要块（front matter，供 INDEX.md 使用）
+每篇笔记（讲义、reading_、作业分析）第一行起写下面的块，再写标题。`build_index.py` 读取它生成课程的 `_course\INDEX.md`，以后的 AI 先看 INDEX 就知道该打开哪篇、哪一节，不用整篇重读。
+```
+---
+summary: 一句中文（不超过 80 字）：本讲/本文最核心的结论；不放原文引号
+source: _ILIAS/<课次文件夹>/<课件文件名>      # 相对课程文件夹的路径
+date: 2026-12-02                                # 课日期（作业分析用布置日期）
+keywords: [Gefahr, Risiko, Vulnerabilität]      # 3–8 个课件语言原词，不加引号
+---
+```
+- summary 只用中文，不写 „…“ 或 **"…"**（避免被核对脚本当成引文）。
+- 小节标题照第 4 节结构写成 `## 原文标题｜中文标题（S. x–y）`，INDEX 会把它们列成目录，方便以后只读相关小节。
+
+## 5. 术语表（GLOSSARY.md，或 MEMORY.md 核心概念）
+- 课程 `_course\GLOSSARY.md` 存在时，新术语追加到 GLOSSARY.md 表格末尾；不存在时写进 MEMORY.md 的“核心概念”表格（MEMORY.md 超过上限时 `build_index.py` 会把整张表原样移到 GLOSSARY.md）。
 - 保留 中文 / English / Deutsch 三列，**以课件语言为主**：课件语言那一列用课件原词（德语含冠词更好，如 die Gefahr），并附原文出处页码；另一种语言的列可标“非课件原词”。
 
 ## 6. 核对（写完必须执行）
